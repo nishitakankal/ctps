@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gradewise | Academic Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">G</span><span>grade<span class="brand-light">wise</span><small>STUDENT SPACE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav-menu">
+      <button class="nav-link active" data-section="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-link" data-section="calculator"><span>＋</span> CGPA Calculator</button>
+      <button class="nav-link" data-section="semesters"><span>▤</span> Semester Tracker</button>
+      <button class="nav-link" data-section="predictor"><span>◎</span> Target Predictor</button>
+      <button class="nav-link" data-section="simulator"><span>⌁</span> What-If Simulator</button>
+      <button class="nav-link" data-section="analytics"><span>▥</span> Analytics</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="mini-note"><span class="sparkle">✦</span><strong>Small steps add up.</strong><p>Your progress is built one semester at a time.</p></div>
+      <div class="sidebar-foot">GRADEWISE · STUDENT EDITION</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+      <div><span class="eyebrow">YOUR ACADEMIC SPACE</span><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="top-actions"><span class="today-pill" id="todayLabel"></span><div class="avatar">S</div></div>
+    </header>
+
+    <div class="content-wrap">
+      <section class="page-section active" id="dashboard">
+        <div class="welcome-row">
+          <div><p class="eyebrow">WELCOME TO YOUR STUDENT SPACE</p><h2>Make every semester <span>count.</span></h2><p class="muted">A clearer picture of where you are — and where you can go next.</p></div>
+          <button class="primary-btn" data-go="calculator">＋ Calculate SGPA</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card feature-stat"><div class="stat-top"><span>OVERALL CGPA</span><span class="stat-icon">✦</span></div><div class="stat-value" id="dashCgpa">0.00</div><div class="stat-foot">Based on saved semester credits</div></article>
+          <article class="stat-card"><div class="stat-top"><span>SEMESTERS</span><span class="stat-icon lilac">▤</span></div><div class="stat-value" id="dashSemesters">0</div><div class="stat-foot">Records added so far</div></article>
+          <article class="stat-card"><div class="stat-top"><span>HIGHEST SGPA</span><span class="stat-icon mint">↗</span></div><div class="stat-value" id="dashHighest">0.00</div><div class="stat-foot">Your personal best</div></article>
+          <article class="stat-card"><div class="stat-top"><span>AVERAGE SGPA</span><span class="stat-icon peach">◷</span></div><div class="stat-value" id="dashAverage">0.00</div><div class="stat-foot">Across saved semesters</div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Performance overview</h3><p class="muted">Your SGPA journey by semester</p></div><span class="tag">SEMESTER WISE</span></div><div class="chart-wrap"><canvas id="dashboardChart"></canvas><div class="empty-chart" id="chartEmpty">Add your first semester to see your progress here.</div></div></article>
+          <article class="panel quote-panel"><div class="quote-orb">✦</div><span class="eyebrow">A LITTLE DAILY INSPIRATION</span><h3 id="quoteText">Great things are done by a series of small things brought together.</h3><p id="quoteAuthor">— Vincent van Gogh</p><button class="text-btn" id="newQuote">Get another quote ↗</button><span class="quote-source">Powered by DummyJSON API</span></article>
+        </div>
+        <article class="panel recent-panel"><div class="panel-heading"><div><h3>Recent semesters</h3><p class="muted">Your latest academic records</p></div><button class="text-btn" data-go="semesters">View all ↗</button></div><div id="recentRecords" class="table-holder"><div class="empty-state">No semester records yet. Add one to get started.</div></div></article>
+      </section>
+
+      <section class="page-section" id="calculator">
+        <div class="section-intro"><p class="eyebrow">CALCULATE WITH CLARITY</p><h2>SGPA calculator</h2><p class="muted">Add your subjects, credits and grade points to calculate your semester performance.</p></div>
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Subject details</h3><p class="muted">Use the grade-point scale followed by your college.</p></div><span class="tag">CREDIT WEIGHTED</span></div>
+          <div id="subjectRows" class="subject-list"></div>
+          <div class="form-actions"><button class="secondary-btn" id="addSubject">＋ Add subject</button><button class="primary-btn" id="calculateButton">Calculate SGPA →</button></div>
+          <div class="result-box hidden" id="calcResult"></div>
+        </article>
+        <div class="info-note"><strong>How is SGPA calculated?</strong><span>SGPA = Σ (Subject Credits × Grade Points) ÷ Total Subject Credits.</span></div>
+      </section>
+
+      <section class="page-section" id="semesters">
+        <div class="section-intro"><p class="eyebrow">YOUR ACADEMIC HISTORY</p><h2>Semester tracker</h2><p class="muted">Save semester results and keep your academic records in one place.</p></div>
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Add a semester</h3><p class="muted">Enter the semester number and its subject details.</p></div></div>
+          <div class="form-grid"><label>Semester number<input type="number" id="semesterNumber" min="1" max="12" value="1"></label></div>
+          <div id="trackerSubjectRows" class="subject-list"></div>
+          <div class="form-actions"><button class="secondary-btn" id="trackerAddSubject">＋ Add subject</button><button class="primary-btn" id="saveSemester">Save semester</button></div>
+          <div id="trackerMessage" class="message"></div>
+        </article>
+        <article class="panel records-panel"><div class="panel-heading"><div><h3>Saved semesters</h3><p class="muted">Records are stored in the project's JSON file.</p></div><button class="secondary-btn small-btn" id="exportJson">↓ Export JSON</button></div><div id="allRecords" class="table-holder"></div></article>
+      </section>
+
+      <section class="page-section" id="predictor">
+        <div class="section-intro"><p class="eyebrow">PLAN YOUR NEXT MILESTONE</p><h2>Target CGPA predictor</h2><p class="muted">Find the average SGPA you need in your remaining semesters to reach your goal.</p></div>
+        <div class="two-col">
+          <article class="panel"><h3>Set your target</h3><p class="muted">The calculation uses your saved semester records.</p><div class="form-stack"><label>Desired CGPA<input type="number" id="targetCgpa" min="0.01" max="10" step="0.01" placeholder="e.g. 9.00"></label><label>Remaining semesters<input type="number" id="remainingSemesters" min="1" max="12" placeholder="e.g. 4"></label><label>Credits per remaining semester<input type="number" id="futureCredits" min="0.1" step="0.1" placeholder="e.g. 22"></label><button class="primary-btn full-btn" id="predictButton">Predict required SGPA →</button></div></article>
+          <article class="panel result-panel" id="predictResult"><div class="result-placeholder"><span class="large-icon">◎</span><h3>Your goal, made clearer.</h3><p>Enter your target and remaining semesters to see the SGPA you need.</p></div></article>
+        </div>
+      </section>
+
+      <section class="page-section" id="simulator">
+        <div class="section-intro"><p class="eyebrow">EXPLORE THE POSSIBILITIES</p><h2>What-if simulator</h2><p class="muted">Try different future semester scores and see how they could affect your CGPA.</p></div>
+        <div class="two-col">
+          <article class="panel"><h3>Try a future result</h3><p class="muted">This is a hypothetical calculation and won't change your saved records.</p><div class="form-stack"><label>Possible future SGPA<input type="number" id="whatSgpa" min="0" max="10" step="0.01" placeholder="e.g. 9.20"></label><label>Future semester credits<input type="number" id="whatCredits" min="0.1" step="0.1" placeholder="e.g. 22"></label><button class="primary-btn full-btn" id="simulateButton">See projected CGPA →</button></div></article>
+          <article class="panel result-panel" id="simulateResult"><div class="result-placeholder"><span class="large-icon">⌁</span><h3>Test a possibility.</h3><p>Adjust the numbers and explore different outcomes.</p></div></article>
+        </div>
+      </section>
+
+      <section class="page-section" id="analytics">
+        <div class="section-intro"><p class="eyebrow">UNDERSTAND YOUR PROGRESS</p><h2>Performance analytics</h2><p class="muted">A quick breakdown of your academic performance across semesters.</p></div>
+        <div class="stats-grid analytics-stats">
+          <article class="stat-card"><div class="stat-top"><span>HIGHEST SGPA</span><span class="stat-icon mint">↗</span></div><div class="stat-value" id="anHighest">0.00</div></article>
+          <article class="stat-card"><div class="stat-top"><span>LOWEST SGPA</span><span class="stat-icon peach">↘</span></div><div class="stat-value" id="anLowest">0.00</div></article>
+          <article class="stat-card"><div class="stat-top"><span>AVERAGE SGPA</span><span class="stat-icon lilac">∿</span></div><div class="stat-value" id="anAverage">0.00</div></article>
+          <article class="stat-card"><div class="stat-top"><span>SEMESTERS</span><span class="stat-icon">▤</span></div><div class="stat-value" id="anCount">0</div></article>
+        </div>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Semester comparison</h3><p class="muted">Compare your SGPA across all saved semesters.</p></div></div><div class="chart-wrap large-chart"><canvas id="analyticsChart"></canvas><div class="empty-chart" id="analyticsEmpty">Your chart will appear after you save semester records.</div></div></article>
+        <div class="info-note"><strong>Remember</strong><span>Analytics are based only on the semester records you have saved in Gradewise.</span></div>
+      </section>
+
+      <footer class="site-footer"><span>© 2026 Gradewise</span><span>Beyond Grades · Track. Predict. Improve.</span><button id="printReport" class="text-btn">Print academic report ↗</button></footer>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+</html>
