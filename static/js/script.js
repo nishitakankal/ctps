@@ -1,7 +1,37 @@
 const gradePoints = [
   ["O", 10], ["A+", 9], ["A", 8], ["B+", 7],
-  ["B", 6], ["C", 5], ["P", 4], ["F", 0]
+  ["B", 6], ["C", 5], ["P", 4], ["F", 0], ["Ab", 0]
 ];
+
+// Official PCCOE FY B.Tech Computer Engineering curriculum,
+// Academic Year 2026-27, Regulations 2026 (syllabus pages 7-8).
+const pccoeTemplates = {
+  1: [
+    ["BSH31BS01", "Linear Algebra & Univariate Calculus", 2],
+    ["BSH31BS02", "Linear Algebra & Univariate Calculus Laboratory", 1],
+    ["BSH31BS03", "Engineering Physics", 3],
+    ["BSH31BS04", "Engineering Physics Laboratory", 1],
+    ["BCE31ES01", "Computational Thinking & Problem Solving", 3],
+    ["BCE31ES02", "Digital Electronics & Computer Organization", 4],
+    ["BCE31VS01", "Web Development Laboratory", 2],
+    ["BSH31VE01", "Constitution of India", 2],
+    ["BSH31AE01", "Communicative English", 1],
+    ["BSH31CC01", "Life Skills 1", 1]
+  ],
+  2: [
+    ["BSH32BS12", "Multivariate Calculus", 2],
+    ["BSH32BS13", "Multivariate Calculus Laboratory", 1],
+    ["BSH32BS09", "Engineering Chemistry", 3],
+    ["BSH32BS10", "Engineering Chemistry Laboratory", 1],
+    ["BCE32ES01", "Object Oriented Programming", 3],
+    ["BCE32ES02", "Discrete Mathematics", 2],
+    ["BCE32PC01", "Data Exploration and Visualization Laboratory", 2],
+    ["BSH32VE02", "Universal Human Values", 2],
+    ["BSH32AE02/03/04/05", "Professional English / German / Japanese / Business Story Telling", 1],
+    ["BSH32IK02", "Indian Knowledge System", 2],
+    ["BSH32CC02", "Life Skills 2", 1]
+  ]
+};
 let cachedRecords = [];
 let editingSemester = null;
 
@@ -22,13 +52,19 @@ function subjectRow(containerId, subject = {}) {
   const container = document.getElementById(containerId);
   const row = document.createElement("div");
   row.className = "subject-row";
-  const options = gradePoints.map(([label, point]) =>
-    `<option value="${point}" ${Number(subject.grade_point ?? 8) === point ? "selected" : ""}>${label} (${point})</option>`
-  ).join("");
+  const selectedPoint = subject.grade_point === undefined ? null : Number(subject.grade_point);
+  const options = `<option value="" ${selectedPoint === null ? "selected" : ""}>Select grade</option>` +
+    gradePoints.map(([label, point]) => {
+      const selected = subject.grade_label
+        ? subject.grade_label === label
+        : selectedPoint === point && label !== "Ab" && (point !== 0 || label === "F");
+      return `<option value="${point}" data-label="${label}" ${selected ? "selected" : ""}>${label} (${point})</option>`;
+    }).join("");
+  row.dataset.courseCode = subject.course_code || "";
   row.innerHTML = `
     <label>Subject name<input class="subject-name" type="text" placeholder="e.g. Mathematics" value="${escapeHtml(subject.name || "")}"></label>
-    <label>Credits<input class="subject-credits" type="number" min="0.1" step="0.1" placeholder="e.g. 4" value="${subject.credits ?? ""}"></label>
-    <label>Grade point<select class="subject-grade">${options}</select></label>
+    <label>Credits<input class="subject-credits" type="number" min="0.1" step="0.1" placeholder="e.g. 3" value="${subject.credits ?? ""}"></label>
+    <label>Letter grade<select class="subject-grade">${options}</select></label>
     <button class="remove-row" type="button" aria-label="Remove subject">×</button>`;
   row.querySelector(".remove-row").addEventListener("click", () => {
     if (container.children.length > 1) row.remove();
@@ -38,11 +74,28 @@ function subjectRow(containerId, subject = {}) {
 }
 
 function readSubjects(containerId) {
-  return [...document.querySelectorAll(`#${containerId} .subject-row`)].map(row => ({
-    name: row.querySelector(".subject-name").value.trim(),
-    credits: Number(row.querySelector(".subject-credits").value),
-    grade_point: Number(row.querySelector(".subject-grade").value)
-  }));
+  return [...document.querySelectorAll(`#${containerId} .subject-row`)].map(row => {
+    const grade = row.querySelector(".subject-grade");
+    const selected = grade.options[grade.selectedIndex];
+    return {
+      course_code: row.dataset.courseCode || "",
+      name: row.querySelector(".subject-name").value.trim(),
+      credits: Number(row.querySelector(".subject-credits").value),
+      grade_label: selected?.dataset.label || "",
+      grade_point: grade.value === "" ? -1 : Number(grade.value)
+    };
+  });
+}
+
+function loadPccoeTemplate(containerId, semester) {
+  const container = document.getElementById(containerId);
+  const courses = pccoeTemplates[semester];
+  if (!courses) return;
+  container.innerHTML = "";
+  courses.forEach(([courseCode, name, credits]) => {
+    subjectRow(containerId, { course_code: courseCode, name, credits });
+  });
+  showToast(`PCCOE Semester ${semester} subjects loaded (${courses.reduce((sum, c) => sum + c[2], 0)} credits).`);
 }
 
 function showResult(elementId, title, value, caption) {
@@ -73,6 +126,17 @@ subjectRow("subjectRows");
 subjectRow("trackerSubjectRows");
 document.getElementById("addSubject").addEventListener("click", () => subjectRow("subjectRows"));
 document.getElementById("trackerAddSubject").addEventListener("click", () => subjectRow("trackerSubjectRows"));
+document.getElementById("loadCalcTemplate").addEventListener("click", () => {
+  loadPccoeTemplate("subjectRows", Number(document.getElementById("calcTemplate").value));
+});
+document.getElementById("loadTrackerTemplate").addEventListener("click", () => {
+  const semester = Number(document.getElementById("semesterNumber").value);
+  if (semester !== 1 && semester !== 2) {
+    showToast("PCCOE preset subjects are currently available for Semesters 1 and 2.");
+    return;
+  }
+  loadPccoeTemplate("trackerSubjectRows", semester);
+});
 
 document.getElementById("calculateButton").addEventListener("click", async () => {
   try {

@@ -60,6 +60,7 @@ def records():
             "semester": semester,
             "sgpa": result["sgpa"],
             "credits": result["total_credits"],
+            "weighted_points": result["weighted_points"],
             "subjects": result["subjects"]
         }
         saved.append(record)
@@ -94,6 +95,7 @@ def edit_record(semester):
             "semester": new_semester,
             "sgpa": result["sgpa"],
             "credits": result["total_credits"],
+            "weighted_points": result["weighted_points"],
             "subjects": result["subjects"]
         }
         saved.sort(key=lambda item: int(item["semester"]))

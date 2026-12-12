@@ -59,11 +59,18 @@
         <div class="section-intro"><p class="eyebrow">CALCULATE WITH CLARITY</p><h2>SGPA calculator</h2><p class="muted">Add your subjects, credits and grade points to calculate your semester performance.</p></div>
         <article class="panel">
           <div class="panel-heading"><div><h3>Subject details</h3><p class="muted">Use the grade-point scale followed by your college.</p></div><span class="tag">CREDIT WEIGHTED</span></div>
+          <div class="template-loader">
+            <label>Official PCCOE FY Computer Engineering template
+              <select id="calcTemplate"><option value="1">Semester I — 20 credits</option><option value="2">Semester II — 20 credits</option></select>
+            </label>
+            <button class="secondary-btn" id="loadCalcTemplate" type="button">Load PCCOE subjects</button>
+          </div>
           <div id="subjectRows" class="subject-list"></div>
           <div class="form-actions"><button class="secondary-btn" id="addSubject">＋ Add subject</button><button class="primary-btn" id="calculateButton">Calculate SGPA →</button></div>
           <div class="result-box hidden" id="calcResult"></div>
         </article>
-        <div class="info-note"><strong>How is SGPA calculated?</strong><span>SGPA = Σ (Subject Credits × Grade Points) ÷ Total Subject Credits.</span></div>
+        <div class="info-note"><strong>PCCOE grading</strong><span>Choose the letter grade shown on your official result. Relative grading is used generally; absolute grading applies to courses with 30 or fewer registered students from AY 2026-27. The app does not guess relative grades from marks.</span></div>
+        <div class="info-note"><strong>How is SGPA calculated?</strong><span>SGPA = Σ (Course Credits × Grade Points) ÷ Total Semester Credits.</span></div>
       </section>
 
       <section class="page-section" id="semesters">
@@ -71,6 +78,10 @@
         <article class="panel">
           <div class="panel-heading"><div><h3>Add a semester</h3><p class="muted">Enter the semester number and its subject details.</p></div></div>
           <div class="form-grid"><label>Semester number<input type="number" id="semesterNumber" min="1" max="12" value="1"></label></div>
+          <div class="template-loader">
+            <span class="muted">For Semester 1 or 2, load the official PCCOE course names and credits:</span>
+            <button class="secondary-btn" id="loadTrackerTemplate" type="button">Load PCCOE subjects</button>
+          </div>
           <div id="trackerSubjectRows" class="subject-list"></div>
           <div class="form-actions"><button class="secondary-btn" id="trackerAddSubject">＋ Add subject</button><button class="primary-btn" id="saveSemester">Save semester</button></div>
           <div id="trackerMessage" class="message"></div>
@@ -106,7 +117,7 @@
         <div class="info-note"><strong>Remember</strong><span>Analytics are based only on the semester records you have saved in Gradewise.</span></div>
       </section>
 
-      <footer class="site-footer"><span>© 2026 Gradewise</span><span>Beyond Grades · Track. Predict. Improve.</span><button id="printReport" class="text-btn">Print academic report ↗</button></footer>
+      <footer class="site-footer"><span>© 2026 Gradewise · PCCOE FY Computer Engineering · AY 2026–27</span><span><a href="https://www.pccoepune.com/pdf/RR/B.Tech-R%26R-V2.4.pdf" target="_blank" rel="noopener">Official PCCOE grading rules ↗</a> · <a href="https://fe.pccoepune.com/AY/26-27/FY-B.Tech-Computer-Engineering.pdf" target="_blank" rel="noopener">FY syllabus ↗</a></span><button id="printReport" class="text-btn">Print academic report ↗</button></footer>
     </div>
   </main>
 </div>
